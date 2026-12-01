@@ -1,0 +1,24 @@
+name: Export SmartBola
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/export.yml
+permissions:
+  actions: read
+  contents: write
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Export Android files
+        run: |
+          set -e
+          RUN_ID=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow android.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+          test -n "$RUN_ID"
+          gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --name SmartBola-Android16-APK --dir files/apk
+          gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --name SmartBola-Android16-unsigned-AAB --dir files/aab
+          gh release create "android-preview-$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --target main --draft --title 'SmartBola Android 16' --notes 'Test APK and unsigned AAB. Not for production.' files/apk/*.apk files/aab/*.aab
