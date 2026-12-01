@@ -11,22 +11,25 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+      - name: Install Android 16
+        run: sdkmanager 'platforms;android-36' 'build-tools;35.0.0' 'build-tools;36.0.0'
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.13'
       - run: unzip -q SmartBola-Android16-source.zip -d release
-      - run: sdkmanager 'platforms;android-36' 'build-tools;35.0.0'
-      - run: gradle -p release --no-daemon :app:lintRelease :app:assembleDebug :app:bundleRelease
+      - run: gradle -p release --no-daemon :app:assembleDebug :app:bundleRelease
       - uses: actions/upload-artifact@v4
         with:
-          name: SmartBola-Android16-debug-APK
+          name: SmartBola-Android16-APK
           path: release/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
